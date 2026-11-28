@@ -227,6 +227,12 @@ value="આપનું હાર્દિક સ્વાગત છે">
 <script>
 const canvas = document.getElementById("poster");
 const ctx = canvas.getContext("2d");
+const posterImage = new Image();
+posterImage.src = "poster.png";
+
+posterImage.onload = () => {
+  drawPoster();
+};
 
 const nameInput = document.getElementById("name");
 const eventInput = document.getElementById("event");
@@ -253,114 +259,52 @@ function drawPoster() {
   const W = 1080;
   const H = 1350;
 
-  ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0, 0, W, H);
 
-  // Background
-  const bg = ctx.createLinearGradient(0,0,W,H);
-  bg.addColorStop(0,"#7c160d");
-  bg.addColorStop(0.5,"#c94416");
-  bg.addColorStop(1,"#641008");
-
-  ctx.fillStyle = bg;
-  ctx.fillRect(0,0,W,H);
-
-  // Border
-  ctx.strokeStyle = "#ffd879";
-  ctx.lineWidth = 15;
-  ctx.strokeRect(24,24,W-48,H-48);
-
-  ctx.strokeStyle = "#ffe8a5";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(43,43,W-86,H-86);
-
-  // Decorative circles
-  for(let i=0;i<20;i++) {
-    ctx.beginPath();
-    ctx.arc(80+i*50,115,8,0,Math.PI*2);
-    ctx.fillStyle = "#ffdb75";
-    ctx.fill();
+  // Original poster background
+  if (posterImage.complete && posterImage.naturalWidth) {
+    ctx.drawImage(posterImage, 0, 0, W, H);
   }
 
-  // Heading
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#ffe8a5";
-  ctx.font = "800 68px 'Noto Sans Gujarati'";
-  ctx.fillText(eventInput.value || "ભવ્ય લોક ડાયરો",540,225);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 37px 'Noto Sans Gujarati'";
-  ctx.fillText("સ્નેહભર્યું આમંત્રણ",540,290);
-
-  // Photo background
-  ctx.beginPath();
-  ctx.arc(540,610,228,0,Math.PI*2);
-  ctx.fillStyle = "#ffdf85";
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(540,610,211,0,Math.PI*2);
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-
-  // Photo
-  if(photo) {
+  // Circular photo - lower right
+  if (photo) {
     ctx.save();
+
     ctx.beginPath();
-    ctx.arc(540,610,198,0,Math.PI*2);
+    ctx.arc(850, 1060, 115, 0, Math.PI * 2);
     ctx.clip();
 
     const base = Math.max(
-      396/photo.width,
-      396/photo.height
+      230 / photo.width,
+      230 / photo.height
     );
 
-    const scale = base*zoom;
-    const w = photo.width*scale;
-    const h = photo.height*scale;
+    const scale = base * zoom;
+    const w = photo.width * scale;
+    const h = photo.height * scale;
 
     ctx.drawImage(
       photo,
-      540-w/2+photoX,
-      610-h/2+photoY,
-      w,h
+      850 - w / 2 + photoX,
+      1060 - h / 2 + photoY,
+      w,
+      h
     );
 
     ctx.restore();
-  } else {
-    ctx.fillStyle = "#7c160d";
-    ctx.font = "600 38px 'Noto Sans Gujarati'";
-    ctx.fillText("તમારો ફોટો અહીં આવશે",540,620);
+
+    ctx.beginPath();
+    ctx.arc(850, 1060, 120, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffd879";
+    ctx.lineWidth = 8;
+    ctx.stroke();
   }
 
-  // Photo border
-  ctx.beginPath();
-  ctx.arc(540,610,213,0,Math.PI*2);
-  ctx.strokeStyle = "#ffd879";
-  ctx.lineWidth = 12;
-  ctx.stroke();
-
-  // Name
-  ctx.fillStyle = "#ffe7a0";
-  ctx.font = "700 58px 'Noto Sans Gujarati'";
-  ctx.fillText(nameInput.value || "તમારું નામ",540,925);
-
-  // Welcome
+  // Name below photo
+  ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "600 42px 'Noto Sans Gujarati'";
-  ctx.fillText("આપનું હાર્દિક સ્વાગત છે",540,1025);
-
-  // Place
-  ctx.fillStyle = "#ffe7a0";
-  ctx.font = "700 46px 'Noto Sans Gujarati'";
-  ctx.fillText(placeInput.value || "કમલાપુર",540,1135);
-
-  // Date / Footer
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "500 31px 'Noto Sans Gujarati'";
-  ctx.fillText(dateInput.value || "",540,1220);
-
-  ctx.font = "600 25px 'Noto Sans Gujarati'";
-  ctx.fillText("જય શ્રી કૃષ્ણ 🙏",540,1290);
+  ctx.font = "700 42px 'Noto Sans Gujarati'";
+  ctx.fillText(nameInput.value || "", 850, 1225);
 }
 
 [nameInput,eventInput,placeInput,dateInput,zoomInput]
