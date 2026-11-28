@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ભવ્ય લોક ડાયરો - તમારું પોસ્ટર બનાવો</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #fff3df;
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  color: #43210b;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  background: linear-gradient(135deg,#7d160b,#d64a14);
+  color: white;
+  padding: 25px 12px;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+header p {
+  margin: 0;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #00000012;
+}
+
+.panel h2 {
+  color: #a52a13;
+  font-size: 21px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+
+input[type="text"],
+input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e4c7a0;
+  border-radius: 9px;
+  font-family: inherit;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #b73518;
+}
+
+button {
+  border: 0;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #a52a13;
+  color: white;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+}
+
+button:hover {
+  background: #7d160b;
+}
+
+.secondary {
+  background: #d58a1e;
+}
+
+.hint {
+  font-size: 12px;
+  color: #826b57;
+  line-height: 1.8;
+}
+
+.poster-wrap {
+  text-align: center;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 5px 18px #0003;
+  touch-action: none;
+}
+
+.status {
+  font-size: 13px;
+  color: #24713d;
+  margin-top: 10px;
+  min-height: 20px;
+}
+
+@media(max-width:700px) {
+  body {
+    padding: 10px;
+  }
+
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>🌺 ભવ્ય લોક ડાયરો 🌺</h1>
+  <p>તમારું સુંદર પોસ્ટર જાતે બનાવો</p>
+</header>
+
+<div class="main">
+
+<section class="panel">
+
+<h2>તમારું પોસ્ટર બનાવો</h2>
+
+<label>તમારું નામ લખો</label>
+<input type="text" id="name"
+placeholder="તમારું નામ અહીં લખો"
+maxlength="35">
+
+<label>તમારો ફોટો પસંદ કરો</label>
+<input type="file" id="photo"
+accept="image/*">
+
+<p class="hint">
+  મોબાઇલ અથવા કમ્પ્યુટરમાંથી તમારો ફોટો પસંદ કરો.
+</p>
+
+<label>ફોટો Zoom કરો</label>
+<input type="range" id="zoom"
+min="1" max="3" step="0.05" value="1">
+
+<label>પોસ્ટરનું નામ</label>
+<input type="text" id="event"
+value="ભવ્ય લોક ડાયરો">
+
+<label>કાર્યક્રમનું સ્થળ</label>
+<input type="text" id="place"
+value="કમલાપુર">
+
+<label>તારીખ</label>
+<input type="text" id="date"
+value="આપનું હાર્દિક સ્વાગત છે">
+
+<p class="hint">
+  ફોટાને Mouse અથવા આંગળીથી ખેંચીને ગોઠવો.
+</p>
+
+<button id="download">⬇ પોસ્ટર ડાઉનલોડ કરો</button>
+
+<button class="secondary" id="share">
+  WhatsApp પર શેર કરો
+</button>
+
+<button class="secondary" id="reset">
+  ફરીથી શરૂ કરો
+</button>
+
+<div class="status" id="status"></div>
+
+</section>
+
+<section class="panel poster-wrap">
+
+<h2>તમારું પોસ્ટર Preview</h2>
+
+<canvas id="poster" width="1080" height="1350"></canvas>
+
+<p class="hint">
+  ઉપરના ફોર્મમાં ફેરફાર કરશો એટલે પોસ્ટર બદલાશે.
+</p>
+
+</section>
+
+</div>
+</div>
+
+<script>
+const canvas = document.getElementById("poster");
+const ctx = canvas.getContext("2d");
+
+const nameInput = document.getElementById("name");
+const eventInput = document.getElementById("event");
+const placeInput = document.getElementById("place");
+const dateInput = document.getElementById("date");
+const photoInput = document.getElementById("photo");
+const zoomInput = document.getElementById("zoom");
+const status = document.getElementById("status");
+
+let photo = null;
+let zoom = 1;
+let photoX = 0;
+let photoY = 0;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+function roundedRect(x,y,w,h,r) {
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+}
+
+function drawPoster() {
+  const W = 1080;
+  const H = 1350;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg = ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#7c160d");
+  bg.addColorStop(0.5,"#c94416");
+  bg.addColorStop(1,"#641008");
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Border
+  ctx.strokeStyle = "#ffd879";
+  ctx.lineWidth = 15;
+  ctx.strokeRect(24,24,W-48,H-48);
+
+  ctx.strokeStyle = "#ffe8a5";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(43,43,W-86,H-86);
+
+  // Decorative circles
+  for(let i=0;i<20;i++) {
+    ctx.beginPath();
+    ctx.arc(80+i*50,115,8,0,Math.PI*2);
+    ctx.fillStyle = "#ffdb75";
+    ctx.fill();
+  }
+
+  // Heading
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe8a5";
+  ctx.font = "800 68px 'Noto Sans Gujarati'";
+  ctx.fillText(eventInput.value || "ભવ્ય લોક ડાયરો",540,225);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 37px 'Noto Sans Gujarati'";
+  ctx.fillText("સ્નેહભર્યું આમંત્રણ",540,290);
+
+  // Photo background
+  ctx.beginPath();
+  ctx.arc(540,610,228,0,Math.PI*2);
+  ctx.fillStyle = "#ffdf85";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(540,610,211,0,Math.PI*2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  // Photo
+  if(photo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(540,610,198,0,Math.PI*2);
+    ctx.clip();
+
+    const base = Math.max(
+      396/photo.width,
+      396/photo.height
+    );
+
+    const scale = base*zoom;
+    const w = photo.width*scale;
+    const h = photo.height*scale;
+
+    ctx.drawImage(
+      photo,
+      540-w/2+photoX,
+      610-h/2+photoY,
+      w,h
+    );
+
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#7c160d";
+    ctx.font = "600 38px 'Noto Sans Gujarati'";
+    ctx.fillText("તમારો ફોટો અહીં આવશે",540,620);
+  }
+
+  // Photo border
+  ctx.beginPath();
+  ctx.arc(540,610,213,0,Math.PI*2);
+  ctx.strokeStyle = "#ffd879";
+  ctx.lineWidth = 12;
+  ctx.stroke();
+
+  // Name
+  ctx.fillStyle = "#ffe7a0";
+  ctx.font = "700 58px 'Noto Sans Gujarati'";
+  ctx.fillText(nameInput.value || "તમારું નામ",540,925);
+
+  // Welcome
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 42px 'Noto Sans Gujarati'";
+  ctx.fillText("આપનું હાર્દિક સ્વાગત છે",540,1025);
+
+  // Place
+  ctx.fillStyle = "#ffe7a0";
+  ctx.font = "700 46px 'Noto Sans Gujarati'";
+  ctx.fillText(placeInput.value || "કમલાપુર",540,1135);
+
+  // Date / Footer
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "500 31px 'Noto Sans Gujarati'";
+  ctx.fillText(dateInput.value || "",540,1220);
+
+  ctx.font = "600 25px 'Noto Sans Gujarati'";
+  ctx.fillText("જય શ્રી કૃષ્ણ 🙏",540,1290);
+}
+
+[nameInput,eventInput,placeInput,dateInput,zoomInput]
+.forEach(input => {
+  input.addEventListener("input",() => {
+    zoom = Number(zoomInput.value);
+    drawPoster();
+  });
+});
+
+photoInput.addEventListener("change",e => {
+  const file = e.target.files[0];
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")) {
+    status.textContent = "કૃપા કરીને ફોટો પસંદ કરો.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = event => {
+    const img = new Image();
+
+    img.onload = () => {
+      photo = img;
+      photoX = 0;
+      photoY = 0;
+      zoom = 1;
+      zoomInput.value = 1;
+      drawPoster();
+      status.textContent = "ફોટો સફળતાપૂર્વક ઉમેરાયો.";
+    };
+
+    img.src = event.target.result;
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// Drag photo with mouse or touch
+canvas.addEventListener("pointerdown",e => {
+  if(!photo) return;
+
+  dragging = true;
+  lastX = e.offsetX;
+  lastY = e.offsetY;
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove",e => {
+  if(!dragging || !photo) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (e.clientX-rect.left)*1080/rect.width;
+  const y = (e.clientY-rect.top)*1350/rect.height;
+
+  const dx = x-lastX;
+  const dy = y-lastY;
+
+  photoX += dx;
+  photoY += dy;
+
+  lastX = x;
+  lastY = y;
+
+  drawPoster();
+});
+
+canvas.addEventListener("pointerup",() => {
+  dragging = false;
+});
+
+canvas.addEventListener("pointercancel",() => {
+  dragging = false;
+});
+
+// Download
+document.getElementById("download")
+.addEventListener("click",async() => {
+  await document.fonts.ready;
+  drawPoster();
+
+  canvas.toBlob(blob => {
+    if(!blob) {
+      status.textContent = "ડાઉનલોડમાં ભૂલ થઈ.";
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "Bhavya-Lok-Dayro.png";
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    status.textContent = "તમારું પોસ્ટર ડાઉનલોડ થયું.";
+  },"image/png");
+});
+
+// Share
+document.getElementById("share")
+.addEventListener("click",async() => {
+  await document.fonts.ready;
+  drawPoster();
+
+  canvas.toBlob(async blob => {
+    if(!blob) return;
+
+    const file = new File(
+      [blob],
+      "Bhavya-Lok-Dayro.png",
+      {type:"image/png"}
+    );
+
+    try {
+      if(navigator.canShare &&
+         navigator.canShare({files:[file]})) {
+
+        await navigator.share({
+          files:[file],
+          title:"ભવ્ય લોક ડાયરો",
+          text:"મારું પોસ્ટર જુઓ!"
+        });
+
+      } else {
+        status.textContent =
+          "પહેલા પોસ્ટર ડાઉનલોડ કરો અને WhatsApp પર મોકલો.";
+      }
+    } catch(error) {
+      status.textContent = "શેર કરવાની પ્રક્રિયા બંધ થઈ.";
+    }
+  },"image/png");
+});
+
+// Reset
+document.getElementById("reset")
+.addEventListener("click",() => {
+  nameInput.value = "";
+  eventInput.value = "ભવ્ય લોક ડાયરો";
+  placeInput.value = "કમલાપુર";
+  dateInput.value = "આપનું હાર્દિક સ્વાગત છે";
+  photoInput.value = "";
+  photo = null;
+  photoX = 0;
+  photoY = 0;
+  zoom = 1;
+  zoomInput.value = 1;
+  status.textContent = "ફરીથી શરૂઆત કરી.";
+  drawPoster();
+});
+
+// First preview
+document.fonts.ready.then(drawPoster);
+drawPoster();
+</script>
+
+</body>
+</html>
+canvas.addEventListener("pointerdown",e => {
+  if(!photo) return;
+
+  dragging = true;
+
+  const rect = canvas.getBoundingClientRect();
+
+  lastX = (e.clientX - rect.left) * 1080 / rect.width;
+  lastY = (e.clientY - rect.top) * 1350 / rect.height;
+
+  canvas.setPointerCapture(e.pointerId);
+});
