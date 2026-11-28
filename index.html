@@ -522,15 +522,5 @@ drawPoster();
 
 </body>
 </html>
-canvas.addEventListener("pointerdown",e => {
-  if(!photo) return;
 
-  dragging = true;
-
-  const rect = canvas.getBoundingClientRect();
-
-  lastX = (e.clientX - rect.left) * 1080 / rect.width;
-  lastY = (e.clientY - rect.top) * 1350 / rect.height;
-
-  canvas.setPointerCapture(e.pointerId);
 });
